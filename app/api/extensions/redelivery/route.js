@@ -15,7 +15,9 @@ export function GET(request) {
   return respond(request,async()=>{
     const date = request.nextUrl.searchParams.get('date');
     if (!validRedeliveryDay(date)) return json({error:'対象日が不正です。'},400);
-    return json(await readRedelivery(date));
+    const startTime=request.nextUrl.searchParams.get('startTime') ?? undefined;
+    const endTime=request.nextUrl.searchParams.get('endTime') ?? undefined;
+    return json(await readRedelivery(date,{startTime,endTime}));
   });
 }
 export function POST(request) {
