@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {redeliveryApiKeyError} from 'lib/redelivery-api-key.mjs';
-import {RedeliveryError,validRedeliveryDay,validateRedeliveryInput,mutateRedelivery,readRedelivery} from 'lib/caution-redelivery.mjs';
+import {RedeliveryError,validRedeliveryDay,validateRedeliveryInput,mutateRedelivery,readRedelivery,readRedeliveryOrders} from 'lib/caution-redelivery.mjs';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -17,6 +17,11 @@ export function GET(request) {
     if (!validRedeliveryDay(date)) return json({error:'対象日が不正です。'},400);
     const startTime=request.nextUrl.searchParams.get('startTime') ?? undefined;
     const endTime=request.nextUrl.searchParams.get('endTime') ?? undefined;
+    if(request.nextUrl.searchParams.get('details')==='1'){
+      const company=request.nextUrl.searchParams.get('company');
+      const batchId=request.nextUrl.searchParams.get('batchId');
+      return json(await readRedeliveryOrders(date,{startTime,endTime,company,batchId}));
+    }
     return json(await readRedelivery(date,{startTime,endTime}));
   });
 }
