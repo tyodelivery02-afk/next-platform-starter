@@ -9,7 +9,9 @@
 | `LINE_SHEETS_GAS_URL` | 下文现有 Apps Script Web App 更新后的 `/exec` 地址。 |
 | `LINE_SHEETS_BRIDGE_KEY` | 自己生成的随机连接密钥，与 Apps Script 的同名脚本属性完全一致。建议用 32 个随机字节，例如 `node -p "require('node:crypto').randomBytes(32).toString('hex')"`。 |
 
-沿用 LINE Developers 现有的 `/api/line/webhook`。建议在该 Webhook 开启重新发送，以便短暂写表失败后重试。
+沿用 LINE Developers 现有的 `/api/line/webhook`。符合条件的文本交给 `line-text-ingest-background` 后，Webhook 即可响应 LINE。后台任务再向 GAS 写表。队列提交失败时可由 LINE Webhook 重新发送，后台调用 GAS 失败时由 Netlify 后台函数重试。
+
+排查写入问题时，在 Netlify 函数日志查看 `line-text-ingest-background`。`stored` 包含已经写过的去重事件，`unbound` 表示群还没绑定。`GAS_BRIDGE_KEY` 表示连接密钥不一致，`GAS_DEPLOYMENT` 表示 GAS 部署版本未更新，`GAS_SHEETS_SERVICE` 表示 Sheets 高级服务未启用，`GAS_SHEET_ACCESS` 表示 GAS 执行账号无法访问表格。
 
 ## 现有 Apps Script 项目
 

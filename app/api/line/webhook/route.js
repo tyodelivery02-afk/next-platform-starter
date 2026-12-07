@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { verifyLineSignature, isGroupImage, processImageEvent } from '../../../../lib/line-ocr.mjs';
 import { claimLineEvent, completeLineEvent, releaseLineEvent } from '../../../../lib/line-ocr-store';
 import { recognizeLineImage } from '../../../../lib/line-ocr-image';
-import { callLineSheets, groupTextEvent, lineGroupName } from '../../../../lib/line-text.mjs';
+import { groupTextEvent } from '../../../../lib/line-text.mjs';
+import { queueLineText } from '../../../../lib/line-text-background.mjs';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -22,21 +23,11 @@ export async function POST(request) {
   const signal = AbortSignal.timeout(45000);
   let failed = false;
   let index = 0;
-  const processTexts = async () => {
-    for (const event of texts) {
-      try {
-        const result = await callLineSheets('lineIngest', { event }, signal);
-        if (result.newGroup) {
-          const name = await lineGroupName(event.groupId, AbortSignal.timeout(3000));
-          if (name) await callLineSheets('lineGroupName', { groupId: event.groupId, name }, signal).catch(() => {});
-        }
-      } catch {
-        failed = true;
-        return; // Preserve webhook order if LINE redelivers after a write failure.
-      }
-    }
-  };
-  // Await processing before acknowledgment: a failure can be retried by LINE redelivery.
+  const queuedTexts = texts.length ? queueLineText(request, texts).catch(() => {
+    failed = true;
+    console.warn('LINE text background dispatch failed');
+  }) : null;
+  // Image processing continues to use the existing LINE redelivery path.
   const imageReady = process.env.LINE_CHANNEL_ACCESS_TOKEN && process.env.GEMINI_API_KEY;
   if (events.length && !imageReady) failed = true;
   const images = Array.from({ length: imageReady ? Math.min(2, events.length) : 0 }, async () => {
@@ -55,6 +46,6 @@ export async function POST(request) {
       }
     }
   });
-  await Promise.all([processTexts(), ...images]);
+  await Promise.all([queuedTexts, ...images]);
   return NextResponse.json({ ok: !failed }, { status: failed ? 503 : 200 });
 }
