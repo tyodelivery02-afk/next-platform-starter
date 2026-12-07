@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   House, Calendar, CheckSquare, Pen, Headset
   , PersonSimpleWalk, Ticket, Cat, List, X
-  , PaintBrushHousehold, Barcode, Person, ChartBar
+  , PaintBrushHousehold, Barcode, Person, ChartBar, ChatCircleDots
 } from "phosphor-react";
 import TimeClock from "components/clock";
 import Image from 'next/image';
@@ -33,6 +33,7 @@ const navItems = [
   { icon: <PaintBrushHousehold size={28} />, href: "/population", label: `地図` },
   { icon: <Person size={28} />, href: "/monitor", label: `エゴサ` },
   { icon: <Barcode size={28} />, href: "/barcode", label: `バーコード` },
+  { icon: <ChatCircleDots size={28} />, href: "/line-text", label: "LINE グループ連携" },
   { icon: <CheckSquare size={28} />, href: "/extension-updates", label: `プラグイン更新` },
   { icon: <ChartBar size={28} />, href: "/caution-statistics", label: `登録統計` },
 ];
