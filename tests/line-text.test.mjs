@@ -12,6 +12,10 @@ test('only non-quoted group messages with a parcel and no account mentions are e
     assert.deepEqual(groupTextEvent(event), { groupId, eventId: 'event-1', messageId: '123', sentAt: event.timestamp, text: event.message.text });
     assert.ok(withMessage({ mention: { mentionees: [{ type: 'all' }] } }));
     assert.equal(withMessage({ mention: { mentionees: [{ type: 'all' }, { type: 'user' }] } }), null);
+    assert.equal(withMessage({ text: '@田中 一郎 @さとう　まい\nE20072561264' }), null);
+    assert.equal(withMessage({ text: '@All\n＠田中様\nE20072561264', mention: { mentionees: [{ type: 'all' }] } }), null);
+    assert.equal(withMessage({ text: '@allison\nE20072561264' }), null);
+    assert.ok(withMessage({ text: '＠ＡＬＬ、\nE20072561264' }));
     assert.equal(withMessage({ quotedMessageId: '456' }), null);
     assert.equal(withMessage({ text: '@All\nE200725612641' }), null);
     assert.equal(groupTextEvent({ ...event, source: { type: 'room' } }), null);
