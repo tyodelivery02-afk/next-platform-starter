@@ -1,5 +1,5 @@
 import '../styles/globals.css';
-import AuthWrapper from '../components/authWrapper';
+import { Header } from '../components/header';
 import { FloatingCharacter } from "../components/ad";
 
 export const metadata = {
@@ -14,10 +14,12 @@ export default function RootLayout({ children }) {
     <html lang="en" className="min-h-screen">
       <body className="ntialiased text-white">
         <div className="flex flex-col min-h-screen bg-transparent">
-          <AuthWrapper>
-            {/* AuthWrapper 内部判断登录状态 */}
-            {children}
-          </AuthWrapper>
+          <div className="flex flex-col h-screen">
+            <div className="flex flex-col w-full mx-auto grow">
+              <Header />
+              <main className="grow">{children}</main>
+            </div>
+          </div>
         </div>
         <FloatingCharacter />
       </body>
